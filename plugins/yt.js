@@ -1,5 +1,5 @@
 //---------------------------------------------------------------------------
-//           JAWAD-MD - YOUTUBE DOWNLOADER
+//           LOVE-MD - YOUTUBE DOWNLOADER
 //---------------------------------------------------------------------------
 //  🚀 DOWNLOAD VIDEOS AND AUDIO USING JAWADTECH APIs
 //---------------------------------------------------------------------------
@@ -65,8 +65,8 @@ cmd({
 
         await conn.sendMessage(from, {
             image: { url: vid.thumbnail },
-            caption: `- *AUDIO DOWNLOADER 🎧*\n╭━━❐━⪼\n┇๏ *Title* - ${vid.title}\n┇๏ *Duration* - ${vid.timestamp}\n┇๏ *Views* - ${vid.views?.toLocaleString() || 'N/A'}\n┇๏ *Author* - ${vid.author?.name || 'Unknown'}\n┇๏ *Status* - Downloading...\n╰━━❑━⪼\n> Powered by JUTT-BADSHAH-MD`
-        }, { quoted: mek }
+            caption: `- *AUDIO DOWNLOADER 🎧*\n╭━━❐━⪼\n┇๏ *Title* - ${vid.title}\n┇๏ *Duration* - ${vid.timestamp}\n┇๏ *Views* - ${vid.views?.toLocaleString() || 'N/A'}\n┇๏ *Author* - ${vid.author?.name || 'Unknown'}\n┇๏ *Status* - Downloading...\n╰━━❑━⪼\n> Powered by LOVE-MD`
+        }, { quoted: mek });
 
         let audioUrl = null;
         let success = false;
@@ -155,7 +155,7 @@ cmd({
 
         await conn.sendMessage(from, {
             image: { url: vid.thumbnail },
-            caption: `*🎬 VIDEO DOWNLOADER*\n\n🎞️ *Title:* ${vid.title}\n📺 *Channel:* ${vid.author?.name || 'Unknown'}\n🕒 *Duration:* ${vid.timestamp}\n\n*Status:* Downloading Video...\n\n> Powered by JUTT-BADSHAH-MD`
+            caption: `*🎬 VIDEO DOWNLOADER*\n\n🎞️ *Title:* ${vid.title}\n📺 *Channel:* ${vid.author?.name || 'Unknown'}\n🕒 *Duration:* ${vid.timestamp}\n\n*Status:* Downloading Video...\n\n> Powered by LOVE-MD`
         }, { quoted: mek });
 
         let videoUrl = null;
@@ -176,7 +176,7 @@ cmd({
                     if (videoUrl) {
                         await conn.sendMessage(from, {
                             video: { url: videoUrl },
-                            caption: `🎬 *${vid.title}*\n\n> Powered by JAWAD-MD`
+                            caption: `🎬 *${vid.title}*\n\n> Powered by LOVE-MD`
                         }, { quoted: mek });
                         success = true;
                         break;
@@ -247,7 +247,7 @@ cmd({
 *┋ ⬡ 2* 📹 ${toSmallCaps('Video (MP4)')}
 *╰───────────────────⊷*
 
-> Powered by JUTT-BADSHAH-MD`;
+> Powered by LOVE-MD`;
 
         const sent = await conn.sendMessage(from, {
             image: { url: vid.thumbnail },
@@ -330,7 +330,7 @@ cmd({
                                     if (videoUrl) {
                                         await conn.sendMessage(from, {
                                             video: { url: videoUrl },
-                                            caption: `🎬 *${vid.title}*\n\n> Powered by JAWAD-MD`
+                                            caption: `🎬 *${vid.title}*\n\n> Powered by LOVE-MD`
                                         }, { quoted: received });
                                         success = true;
                                         break;
@@ -411,7 +411,7 @@ async (conn, mek, m, { from, text, reply }) => {
         });
 
         mesaj += `*╭───⬡ ${toSmallCaps('Powered By')} ⬡───*\n`;
-        mesaj += `*┋ ⬡ ${toSmallCaps('JUTT-BADSHAH-MD')}*\n`;
+        mesaj += `*┋ ⬡ ${toSmallCaps('LOVE-MD')}*\n`;
         mesaj += `*╰───────────────────⊷*`;
         
         await conn.sendMessage(from, { text: mesaj.trim() }, { quoted: mek });
