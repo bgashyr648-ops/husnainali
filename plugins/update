@@ -1,15 +1,13 @@
 const { cmd } = require("../command");
-const axios = require("axios");
-const fs = require("fs");
-const path = require("path");
+const { exec } = require("child_process");
 
 cmd(
     {
         pattern: "update",
         alias: ["reload", "sync"],
-        desc: "Pull latest fixes and plugins from your official server",
+        desc: "Pull latest changes from GitHub without restart",
         category: "owner",
-        react: "🚀",
+        react: "🔄",
         filename: __filename,
         use: "",
     },
@@ -23,62 +21,48 @@ cmd(
                 return await reply("❌ *Only the Bot Owner can use this command!*");
             }
 
-            // Official Server URLs
-            const SERVER_URLS = [
-                "https://hitdu6efirdy-774cecf8c4ce.herokuapp.com",
-                "https://husnainiii-2dbc50696133.herokuapp.com"
-            ];
+            await reply("⏳ *Pulling latest updates from GitHub...*");
 
-            await reply("⏳ *Fetching latest updates and fixes from your server...*");
+            // Execute git pull to update files from GitHub repo
+            exec("git pull", async (err, stdout, stderr) => {
+                if (err) {
+                    console.error("[GIT PULL ERROR]:", err);
+                    return await reply("❌ *Git update failed:*\n" + err.message);
+                }
 
-            let successCount = 0;
-            let connectedServer = "";
+                if (stdout.includes("Already up to date")) {
+                    return await conn.sendMessage(
+                        mek.chat,
+                        { 
+                            text: `✅ *Bot is already up to date with GitHub!*\n\n> *BAGGA-SHER-MD* 🖤` 
+                        },
+                        { quoted: mek }
+                    );
+                }
 
-            // Fetch update files from server
-            for (const baseUrl of SERVER_URLS) {
-                try {
-                    const res = await axios.get(`${baseUrl}/update-files`, { timeout: 6000 });
-                    const remoteFiles = res.data;
-
-                    if (Array.isArray(remoteFiles) && remoteFiles.length > 0) {
-                        for (const file of remoteFiles) {
-                            const fileRes = await axios.get(`${baseUrl}/${file.path}`, { responseType: "text" });
-                            const localPath = path.resolve(file.path);
-
-                            fs.mkdirSync(path.dirname(localPath), { recursive: true });
-                            fs.writeFileSync(localPath, fileRes.data, "utf8");
-                            successCount++;
-                        }
-                        connectedServer = baseUrl;
-                        break;
+                // Clear cache so new plugins/files work immediately
+                let count = 0;
+                Object.keys(require.cache).forEach((filePath) => {
+                    if (filePath.includes("/lib/") || filePath.includes("/plugins/")) {
+                        delete require.cache[filePath];
+                        count++;
                     }
-                } catch (err) {
-                    console.log(`[UPDATE] Skipping server ${baseUrl} due to connection check.`);
-                }
-            }
+                });
 
-            // Clear cache to apply changes instantly without restart
-            let reloadedCache = 0;
-            Object.keys(require.cache).forEach((filePath) => {
-                if (filePath.includes("/lib/") || filePath.includes("/plugins/")) {
-                    delete require.cache[filePath];
-                    reloadedCache++;
-                }
+                await conn.sendMessage(
+                    mek.chat,
+                    { 
+                        text: `✅ *GitHub Update Successful!*\n\n📝 *Git Output:* \n\`\`\`${stdout.trim()}\`\`\`\n\n📁 *Reloaded Cache Files:* ${count}\n\n> *BAGGA-SHER-MD* 🖤` 
+                    },
+                    { quoted: mek }
+                );
+
+                console.log(`[SYSTEM] Bot successfully updated via Git Pull.`);
             });
 
-            await conn.sendMessage(
-                mek.chat,
-                { 
-                    text: `✅ *Server Update & Sync Successful!*\n\n🔄 *Updated Files/Fixes:* ${successCount}\n📁 *Reloaded Cache:* ${reloadedCache}\n🌐 *Server:* \`${connectedServer || "Local Reload Only"}\`\n\n> *BAGGA-SHER-MD* 🖤` 
-                },
-                { quoted: mek }
-            );
-
-            console.log(`[SYSTEM] Update command executed by owner. Files synced: ${successCount}`);
-
         } catch (error) {
-            console.error("❌ Error in server update command:", error);
-            reply("❌ *Update failed:*\n" + error.message);
+            console.error("❌ Error in git update command:", error);
+            reply("❌ *Update command failed:*\n" + error.message);
         }
     }
 );
