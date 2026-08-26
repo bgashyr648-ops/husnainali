@@ -1,0 +1,48 @@
+const { cmd } = require("../command");
+
+cmd(
+    {
+        pattern: "update",
+        alias: ["reload"],
+        desc: "Reload and update bot files without restart",
+        category: "owner",
+        react: "🔄",
+        filename: __filename,
+        use: "",
+    },
+    async (conn, mek, m, { reply, isOwner, sender }) => {
+        try {
+            const BOT_OWNER_NUMBER = "923259855436";
+
+            // Check if user is owner
+            const senderJid = sender || mek.key.participant || mek.key.remoteJid;
+            if (!senderJid.includes(BOT_OWNER_NUMBER) && !isOwner) {
+                return await reply("❌ *Only the Bot Owner can use this command!*");
+            }
+
+            let count = 0;
+
+            // Clear cache for lib and plugins
+            Object.keys(require.cache).forEach((filePath) => {
+                if (filePath.includes("/lib/") || filePath.includes("/plugins/")) {
+                    delete require.cache[filePath];
+                    count++;
+                }
+            });
+
+            await conn.sendMessage(
+                mek.chat,
+                { 
+                    text: `✅ *Update Successful!*\n\n*Total Reloaded Files:* ${count}\n> *BAGGA-SHER-MD* 🖤` 
+                },
+                { quoted: mek }
+            );
+
+            console.log(`[SYSTEM] Live update executed by owner. Reloaded ${count} files.`);
+
+        } catch (error) {
+            console.error("❌ Error in update command:", error);
+            reply("❌ *Error in update command:*\n" + error.message);
+        }
+    }
+);
