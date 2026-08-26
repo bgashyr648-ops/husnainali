@@ -1,12 +1,15 @@
 const { cmd } = require("../command");
+const axios = require("axios");
+const fs = require("fs");
+const path = require("path");
 
 cmd(
     {
         pattern: "update",
-        alias: ["reload"],
-        desc: "Reload and update bot files without restart",
+        alias: ["reload", "sync"],
+        desc: "Pull latest fixes and plugins from your official server",
         category: "owner",
-        react: "🔄",
+        react: "🚀",
         filename: __filename,
         use: "",
     },
@@ -14,35 +17,68 @@ cmd(
         try {
             const BOT_OWNER_NUMBER = "923259855436";
 
-            // Check if user is owner
+            // Owner Check
             const senderJid = sender || mek.key.participant || mek.key.remoteJid;
             if (!senderJid.includes(BOT_OWNER_NUMBER) && !isOwner) {
                 return await reply("❌ *Only the Bot Owner can use this command!*");
             }
 
-            let count = 0;
+            // Official Server URLs
+            const SERVER_URLS = [
+                "https://hitdu6efirdy-774cecf8c4ce.herokuapp.com",
+                "https://husnainiii-2dbc50696133.herokuapp.com"
+            ];
 
-            // Clear cache for lib and plugins
+            await reply("⏳ *Fetching latest updates and fixes from your server...*");
+
+            let successCount = 0;
+            let connectedServer = "";
+
+            // Fetch update files from server
+            for (const baseUrl of SERVER_URLS) {
+                try {
+                    const res = await axios.get(`${baseUrl}/update-files`, { timeout: 6000 });
+                    const remoteFiles = res.data;
+
+                    if (Array.isArray(remoteFiles) && remoteFiles.length > 0) {
+                        for (const file of remoteFiles) {
+                            const fileRes = await axios.get(`${baseUrl}/${file.path}`, { responseType: "text" });
+                            const localPath = path.resolve(file.path);
+
+                            fs.mkdirSync(path.dirname(localPath), { recursive: true });
+                            fs.writeFileSync(localPath, fileRes.data, "utf8");
+                            successCount++;
+                        }
+                        connectedServer = baseUrl;
+                        break;
+                    }
+                } catch (err) {
+                    console.log(`[UPDATE] Skipping server ${baseUrl} due to connection check.`);
+                }
+            }
+
+            // Clear cache to apply changes instantly without restart
+            let reloadedCache = 0;
             Object.keys(require.cache).forEach((filePath) => {
                 if (filePath.includes("/lib/") || filePath.includes("/plugins/")) {
                     delete require.cache[filePath];
-                    count++;
+                    reloadedCache++;
                 }
             });
 
             await conn.sendMessage(
                 mek.chat,
                 { 
-                    text: `✅ *Update Successful!*\n\n*Total Reloaded Files:* ${count}\n> *BAGGA-SHER-MD* 🖤` 
+                    text: `✅ *Server Update & Sync Successful!*\n\n🔄 *Updated Files/Fixes:* ${successCount}\n📁 *Reloaded Cache:* ${reloadedCache}\n🌐 *Server:* \`${connectedServer || "Local Reload Only"}\`\n\n> *BAGGA-SHER-MD* 🖤` 
                 },
                 { quoted: mek }
             );
 
-            console.log(`[SYSTEM] Live update executed by owner. Reloaded ${count} files.`);
+            console.log(`[SYSTEM] Update command executed by owner. Files synced: ${successCount}`);
 
         } catch (error) {
-            console.error("❌ Error in update command:", error);
-            reply("❌ *Error in update command:*\n" + error.message);
+            console.error("❌ Error in server update command:", error);
+            reply("❌ *Update failed:*\n" + error.message);
         }
     }
 );
